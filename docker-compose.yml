@@ -1,0 +1,85 @@
+version: "3.9"
+
+services:
+  # CPU-only app by default
+  ea-sa-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: multi-architect-agents
+    environment:
+      - PROVIDER=${PROVIDER}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT}
+      - AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - CONFIG_PATH=/app/config.yaml
+      - CHARTER_PATH=/app/examples/charter.yaml
+    volumes:
+      - ./out:/app/out
+    command: ["/app/entrypoint.sh"]
+    # If using host Ollama, keep host networking
+    network_mode: "host"
+
+  # GPU-enabled app (profile: gpu). Use when you need GPU inside app container.
+  ea-sa-generator-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    container_name: multi-architect-agents-gpu
+    environment:
+      - PROVIDER=${PROVIDER}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT}
+      - AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - CONFIG_PATH=/app/config.yaml
+      - CHARTER_PATH=/app/examples/charter.yaml
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    # Simple local Docker GPU declaration (Compose v2)
+    gpus: all
+    # Compose Spec reservation (optional, may require newer Docker/Compose)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: ["gpu"]
+    volumes:
+      - ./out:/app/out
+    command: ["/app/entrypoint.sh"]
+    network_mode: "host"
+
+  # Optional: Ollama with GPU
+  ollama:
+    profiles: ["ollama-gpu"]
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    ports:
+      - "11434:11434"
+    gpus: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: ["gpu"]
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ollama:

@@ -1,0 +1,28 @@
+title: "Omnichannel Retail Modernization"
+business_drivers:
+  - Increase digital revenue by 25% YoY
+  - Reduce order-to-ship time by 30%
+  - Unify customer identity and loyalty across channels
+constraints:
+  - Budget capped at $3.5M in FY
+  - Must comply with GDPR & PCI-DSS
+regions:
+  - APAC
+stakeholders:
+  - name: "VP Digital"
+    concerns: ["Time-to-market", "Conversion rate"]
+  - name: "CISO"
+    concerns: ["Data privacy", "PCI-DSS compliance"]
+non_functional_requirements:
+  - name: "Availability"
+    metric: "99.95%"
+  - name: "Latency"
+    metric: "<200ms P95 on PDP and checkout"
+delimiters:
+  horizon: "12 months"
+  waves: 3
+request: >
+  Design the end-to-end enterprise and solution architecture for an
+  omnichannel retail platform covering ecommerce, store POS, order
+  orchestration, customer 360, loyalty, and analytics. Produce TOGAF
+  deliverables and solution design with ArchiMate viewpoints and UML diagrams in Markdown.

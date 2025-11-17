@@ -1,0 +1,39 @@
+provider: openai
+model: gpt-4o-mini
+temperature: 0.2
+
+io:
+  output_dir: out
+  overwrite: true
+
+generation:
+  refine_with_llm: true
+  refinement_passes: 1
+
+governance:
+  enforce_togaf: true
+  enforce_archimate: true
+  enforce_uml: true
+
+validation:
+  require_sections: true
+  require_diagrams: true
+  require_raci: true
+  require_risk_register: true
+
+openai:
+  api_key_env: OPENAI_API_KEY
+
+azure:
+  api_key_env: AZURE_OPENAI_API_KEY
+  endpoint_env: AZURE_OPENAI_ENDPOINT
+  deployment_env: AZURE_OPENAI_DEPLOYMENT
+
+anthropic:
+  api_key_env: ANTHROPIC_API_KEY
+  default_model: claude-3-5-sonnet-latest
+
+ollama:
+  default_model: llama3.1:8b
+  base_url: http://localhost:11434
+  timeout_seconds: 120
